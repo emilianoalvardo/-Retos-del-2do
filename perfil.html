@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil de Usuario</title>
+  <link rel="stylesheet" href="perfil.css">
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="top-bar">
+    <div class="user-info">
+      <img src="https://via.placeholder.com/50" id="mini-foto" alt="Mini foto">
+      <div>
+        <p id="perfil-correo"><strong>Correo:</strong></p>
+        <p id="perfil-usuario"><strong>Usuario:</strong></p>
+      </div>
+    </div>
+    <button id="logout-btn" class="logout-btn">Cerrar sesión</button>
+  </header>
+
+  <!-- Contenedor de perfil -->
+  <main class="perfil-container">
+    <section class="perfil-card">
+      <!-- Foto de perfil -->
+      <div class="foto-perfil">
+        <img src="https://via.placeholder.com/150" alt="Foto de perfil" id="foto-perfil">
+        <label for="file-upload" class="subir-btn">Cambiar foto</label>
+        <input type="file" id="file-upload" accept="image/*">
+      </div>
+
+      <!-- Información editable -->
+      <div class="info-perfil">
+        <input type="text" id="nombre" placeholder="Nombre de usuario" class="editable" />
+        <textarea id="bio" placeholder="Escribe tu biografía..." class="editable"></textarea>
+
+        <button id="guardar-btn" class="guardar-btn">Guardar cambios</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById('file-upload');
+    const fotoPerfil = document.getElementById('foto-perfil');
+    const miniFoto = document.getElementById('mini-foto');
+    const nombre = document.getElementById('nombre');
+    const bio = document.getElementById('bio');
+    const guardarBtn = document.getElementById('guardar-btn');
+    const perfilCorreo = document.getElementById('perfil-correo');
+    const perfilUsuario = document.getElementById('perfil-usuario');
+
+    // 📷 Cambiar foto de perfil
+    fileInput.addEventListener('change', function() {
+      const file = fileInput.files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+          fotoPerfil.src = e.target.result;
+          miniFoto.src = e.target.result;
+          localStorage.setItem('fotoPerfil', e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // 💾 Guardar cambios
+    guardarBtn.addEventListener('click', () => {
+      localStorage.setItem('usuario', nombre.value);
+      localStorage.setItem('bioUsuario', bio.value);
+      perfilUsuario.textContent = `Usuario: ${nombre.value}`;
+      alert('✅ Cambios guardados correctamente.');
+    });
+
+    // 🔒 Cerrar sesión
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      if(confirm('¿Deseas cerrar sesión?')){
+        localStorage.removeItem('correo');
+        localStorage.removeItem('usuario');
+        window.location.href = 'iniciar sesión.html'
+      }
+    });
+
+    // 🔁 Cargar datos guardados
+    window.addEventListener('load', () => {
+      const savedFoto = localStorage.getItem('fotoPerfil');
+      if(savedFoto){ fotoPerfil.src = savedFoto; miniFoto.src = savedFoto; }
+
+      const correo = localStorage.getItem('correo') || '';
+      const usuario = localStorage.getItem('usuario') || '';
+
+      perfilCorreo.textContent = `Correo: ${correo}`;
+      perfilUsuario.textContent = `Usuario: ${usuario}`;
+      nombre.value = usuario;
+      bio.value = localStorage.getItem('bioUsuario') || '';
+    });
+  </script>
+</body>
+</html>
